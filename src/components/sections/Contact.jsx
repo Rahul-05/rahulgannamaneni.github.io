@@ -73,6 +73,8 @@ const Contact = forwardRef(function Contact(_, ref) {
             </a>
           </div>
 
+          <p className="contact-meta">Based in New York, NY · Working US-wide</p>
+
           <ArrowCurl className="contact-arrow" />
         </div>
       </div>

@@ -315,7 +315,7 @@ export default function App() {
     <>
       <div className="stage" ref={stageRef}>
         <Hero ref={setHandle(0)} onSeeWork={() => navigate(1)} />
-        <Projects ref={setHandle(1)} onOpen={setProject} />
+        <Projects ref={setHandle(1)} onOpen={setProject} onContact={() => navigate(5)} />
         <Lab ref={setHandle(2)} />
         <About ref={setHandle(3)} />
         <Testimonials ref={setHandle(4)} />

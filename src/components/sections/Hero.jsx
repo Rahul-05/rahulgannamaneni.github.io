@@ -79,6 +79,10 @@ const Hero = forwardRef(function Hero({ onSeeWork }, ref) {
         if (!fit) return;
         const avail = titleRef.current.clientWidth;
         if (!avail) return;
+        // 98.5% of the box: glyph ink overhangs its measured advance at
+        // 900 weight, and a line fitted to exactly 100% clipped the first
+        // R and final O at the viewport edges (see Wordmark.jsx).
+        const target = avail * 0.985;
         gsap.set(fit, { scaleX: 1 });
 
         const widthAt = (wdth) => {
@@ -88,21 +92,23 @@ const Hero = forwardRef(function Hero({ onSeeWork }, ref) {
 
         let lo = 50;
         let hi = 150;
-        if (widthAt(150) <= avail) lo = 150;
-        else if (widthAt(50) >= avail) lo = 50;
+        if (widthAt(150) <= target) lo = 150;
+        else if (widthAt(50) >= target) lo = 50;
         else {
           for (let i = 0; i < 14; i += 1) {
             const mid = (lo + hi) / 2;
-            if (widthAt(mid) <= avail) lo = mid;
+            if (widthAt(mid) <= target) lo = mid;
             else hi = mid;
           }
         }
         const natural = widthAt(lo);
-        if (natural > 0) gsap.set(fit, { scaleX: avail / natural, transformOrigin: 'left bottom' });
+        if (natural > 0) gsap.set(fit, { scaleX: target / natural, transformOrigin: 'left bottom' });
       };
       fitTitle();
       document.fonts?.ready.then(fitTitle);
       window.addEventListener('resize', fitTitle);
+      window.addEventListener('load', fitTitle);
+      const heroRefit = setTimeout(fitTitle, 600);
 
       // ── per-letter heights ──────────────────────────────────────────
       // Every glyph sits on the shared baseline but gets its own vertical
@@ -114,8 +120,12 @@ const Hero = forwardRef(function Hero({ onSeeWork }, ref) {
         titleRef.current.querySelectorAll('.hero-title-fit .mask-inner'),
       );
       // shared with the loader (see baseline.js) so the wordmark keeps the
-      // same silhouette when the loader hands over
-      const restH = letters.map((_, i) => restingHeight(i));
+      // same silhouette when the loader hands over. The apostrophe in
+      // "RAHUL'RAO" stays flat: giving it the height swing turned it into
+      // a raised square that reads as a stray mark (see Wordmark.jsx).
+      const heroChars = WORDMARK.split('');
+      const isLetter = (ch) => /[A-Za-z0-9]/.test(ch);
+      const restH = letters.map((_, i) => (isLetter(heroChars[i]) ? restingHeight(i) : 1));
       // grow from the text baseline so the letters' feet stay planted
       pinToBaseline(gsap, letters);
       document.fonts?.ready.then(() => pinToBaseline(gsap, letters));
@@ -149,7 +159,8 @@ const Hero = forwardRef(function Hero({ onSeeWork }, ref) {
               const pos = letters.length > 1 ? i / (letters.length - 1) : 0;
               const d = Math.abs(head.at - pos) / REACH;
               const pull = Math.max(0, 1 - d);
-              gsap.set(letters[i], { scaleY: restH[i] + LIFT * pull * pull });
+              const l = isLetter(heroChars[i]) ? LIFT : 0;
+              gsap.set(letters[i], { scaleY: restH[i] + l * pull * pull });
             });
           },
         });
@@ -163,7 +174,8 @@ const Hero = forwardRef(function Hero({ onSeeWork }, ref) {
           const cx = r.left + r.width / 2;
           const d = Math.abs(e.clientX - cx) / (box.width * REACH);
           const pull = Math.max(0, 1 - d);
-          setH[i](restH[i] + LIFT * pull * pull); // squared = tighter peak
+          const l = isLetter(heroChars[i]) ? LIFT : 0;
+          setH[i](restH[i] + l * pull * pull); // squared = tighter peak
         });
       };
       const onLeave = () => letters.forEach((_, i) => setH[i](restH[i]));
@@ -258,6 +270,8 @@ const Hero = forwardRef(function Hero({ onSeeWork }, ref) {
 
       return () => {
         window.removeEventListener('resize', fitTitle);
+        window.removeEventListener('load', fitTitle);
+        clearTimeout(heroRefit);
         window.removeEventListener('pointermove', onPointer);
         rootRef.current?.removeEventListener('pointerleave', onLeave);
         autoTween?.kill();

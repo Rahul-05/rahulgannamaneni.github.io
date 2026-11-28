@@ -84,8 +84,11 @@
   flex: 1;
   min-height: 0;
   overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 88%, transparent 100%);
+  /* The bottom fade was already here; the top was a hard edge, so a card
+     panning up under the fixed INTERACTION header was sliced mid-title
+     ("Hold to send money" cut in half). Fade the top too. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 6%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 6%, #000 88%, transparent 100%);
 }
 
 .lab-track {
@@ -281,6 +284,40 @@
 
 .lab-tail {
   height: 16vh;
+}
+
+/* ── the CTA tile that completes the last row ── */
+.lab-card--cta {
+  background: var(--black);
+  color: var(--cream);
+  border-color: rgba(14, 16, 15, 0.4);
+}
+
+.lab-stage--cta {
+  display: grid;
+  place-items: center;
+  background: var(--black);
+  border-bottom-color: rgba(255, 252, 225, 0.2);
+}
+
+.lab-cta-mark {
+  font-size: clamp(40px, 4vw, 64px);
+  font-weight: 900;
+  color: var(--green);
+  line-height: 1;
+}
+
+.lab-card--cta .lab-card-note {
+  color: rgba(255, 252, 225, 0.72);
+}
+
+.lab-card--cta .lab-chip {
+  background: rgba(255, 252, 225, 0.12);
+}
+
+.lab-card--cta .lab-view {
+  background: var(--green);
+  color: var(--black);
 }
 
 /* ══════════ tablet ══════════ */

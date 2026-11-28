@@ -32,6 +32,10 @@ export default function FitText({
         const avail = root.clientWidth;
         if (!avail) return;
 
+        // 98.5% of the box: glyph ink overhangs its measured advance at
+        // 900 weight, and a line fitted to exactly 100% clipped its edge
+        // letters (see Wordmark.jsx).
+        const target = avail * 0.985;
         gsap.set(inner, { scaleX: 1, scaleY });
 
         const widthAt = (wdth) => {
@@ -42,21 +46,21 @@ export default function FitText({
         // widest setting still narrower than the container
         let lo = AXIS_MIN;
         let hi = AXIS_MAX;
-        if (widthAt(AXIS_MAX) <= avail) {
+        if (widthAt(AXIS_MAX) <= target) {
           lo = AXIS_MAX;
-        } else if (widthAt(AXIS_MIN) >= avail) {
+        } else if (widthAt(AXIS_MIN) >= target) {
           lo = AXIS_MIN;
         } else {
           for (let i = 0; i < 14; i += 1) {
             const mid = (lo + hi) / 2;
-            if (widthAt(mid) <= avail) lo = mid;
+            if (widthAt(mid) <= target) lo = mid;
             else hi = mid;
           }
         }
 
         const natural = widthAt(lo);
         gsap.set(inner, {
-          scaleX: natural > 0 ? avail / natural : 1,
+          scaleX: natural > 0 ? target / natural : 1,
           scaleY,
           transformOrigin: 'left top',
         });
@@ -65,7 +69,15 @@ export default function FitText({
       fit();
       document.fonts?.ready.then(fit);
       window.addEventListener('resize', fit);
-      return () => window.removeEventListener('resize', fit);
+      // the variable font can land after fonts.ready; re-fit on load and
+      // once more shortly after so the settled width is the real font's
+      window.addEventListener('load', fit);
+      const refitTimer = setTimeout(fit, 600);
+      return () => {
+        window.removeEventListener('resize', fit);
+        window.removeEventListener('load', fit);
+        clearTimeout(refitTimer);
+      };
     },
     // NOTE: `children` is deliberately not a dependency, when it is an
     // array of spans the dep list changes length between renders, which
