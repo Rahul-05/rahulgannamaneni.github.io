@@ -71,6 +71,16 @@
   padding-bottom: 3px;
 }
 
+/* where he is, under the buttons — a line a recruiter actually needs,
+   and it takes up some of the empty green below the links */
+.contact-meta {
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  opacity: 0.65;
+}
+
 /* LinkedIn and Resume as a matched pair of buttons */
 .contact-links {
   display: flex;

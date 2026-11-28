@@ -44,6 +44,11 @@ export default function Wordmark({
       const fitWidth = () => {
         const avail = contentWidth();
         if (!avail) return;
+        // Fit to 98.5% of the box, not 100%: glyph ink overhangs its
+        // measured advance at 900 weight, and a line fitted to exactly
+        // 100% had its first and last letters clipped by the section edge
+        // (Hero R/O, TESTIMONIALS final S). The 1.5% is the breathing room.
+        const target = avail * 0.985;
         gsap.set(fit, { scaleX: 1 });
         const widthAt = (wdth) => {
           fit.style.fontVariationSettings = `"wdth" ${wdth}, "wght" 900`;
@@ -51,25 +56,32 @@ export default function Wordmark({
         };
         let lo = AXIS_MIN;
         let hi = AXIS_MAX;
-        if (widthAt(AXIS_MAX) <= avail) lo = AXIS_MAX;
-        else if (widthAt(AXIS_MIN) >= avail) lo = AXIS_MIN;
+        if (widthAt(AXIS_MAX) <= target) lo = AXIS_MAX;
+        else if (widthAt(AXIS_MIN) >= target) lo = AXIS_MIN;
         else {
           for (let i = 0; i < 14; i += 1) {
             const mid = (lo + hi) / 2;
-            if (widthAt(mid) <= avail) lo = mid;
+            if (widthAt(mid) <= target) lo = mid;
             else hi = mid;
           }
         }
         const natural = widthAt(lo);
         if (natural > 0) {
-          gsap.set(fit, { scaleX: avail / natural, transformOrigin: 'left bottom' });
+          gsap.set(fit, { scaleX: target / natural, transformOrigin: 'left bottom' });
         }
       };
 
       // 9 letters (the wordmark this was tuned on) keeps the full swing;
       // longer words get progressively less so the glyphs stay legible
       const amp = vary ? gsap.utils.clamp(0.42, 1, 9 / letters.length) : 0;
-      const restH = letters.map((_, i) => 1 + (restingHeight(i) - 1) * amp);
+      // Punctuation stays flat: the comma in "DESIGN, BUILD" was getting
+      // the same height swing as a letter, so it grew into a black wedge
+      // hanging over the second line, and the apostrophe in "RAHUL'RAO"
+      // read as a stray square. Letters vary, marks do not.
+      const isLetter = (ch) => /[A-Za-z0-9]/.test(ch);
+      const restH = letters.map((_, i) =>
+        isLetter(chars[i]) ? 1 + (restingHeight(i) - 1) * amp : 1,
+      );
       const seat = () => {
         pinToBaseline(gsap, letters);
         letters.forEach((el, i) => gsap.set(el, { scaleY: restH[i] }));
@@ -87,6 +99,13 @@ export default function Wordmark({
         seat();
       };
       window.addEventListener('resize', onResize);
+      // The variable font can finish loading after fonts.ready resolves,
+      // and a fit taken against the fallback face is too narrow — the real
+      // face then overflows the box and clips the edge letters. Re-fit on
+      // load and once more shortly after, so the settled width is the real
+      // font's width.
+      window.addEventListener('load', onResize);
+      const refitTimer = setTimeout(onResize, 600);
 
       // A touch device has no cursor to follow, so the skyline drives itself:
       // a peak travels back and forth across the word on a loop, giving the
@@ -113,7 +132,8 @@ export default function Wordmark({
               const pos = letters.length > 1 ? i / (letters.length - 1) : 0;
               const d = Math.abs(head.at - pos) / reach;
               const pull = Math.max(0, 1 - d);
-              gsap.set(letters[i], { scaleY: restH[i] + lift * amp * pull * pull });
+              const l = isLetter(chars[i]) ? lift * amp : 0;
+              gsap.set(letters[i], { scaleY: restH[i] + l * pull * pull });
             });
           },
         });
@@ -128,7 +148,8 @@ export default function Wordmark({
             const cx = r.left + r.width / 2;
             const d = Math.abs(e.clientX - cx) / (box.width * reach);
             const pull = Math.max(0, 1 - d);
-            setH[i](restH[i] + lift * amp * pull * pull);
+            const l = isLetter(chars[i]) ? lift * amp : 0;
+            setH[i](restH[i] + l * pull * pull);
           });
         };
         onLeave = () => letters.forEach((_, i) => setH[i](restH[i]));
@@ -138,6 +159,8 @@ export default function Wordmark({
 
       return () => {
         window.removeEventListener('resize', onResize);
+        window.removeEventListener('load', onResize);
+        clearTimeout(refitTimer);
         if (onMove) window.removeEventListener('pointermove', onMove);
         if (onLeave) root.removeEventListener('pointerleave', onLeave);
         autoTween?.kill();

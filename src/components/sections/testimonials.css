@@ -60,10 +60,14 @@
     transform 0.5s ease;
 }
 
-/* the one being read sits forward, the rest recede */
+/* the one being read sits forward, the rest recede. Lift, don't scale:
+   scale(1.02) made the current card 2% taller than its neighbours, so the
+   row's tops stepped down and its bottoms went ragged at rest. A translate
+   moves the card without changing its size, and the rail's stretch keeps
+   every card the same height. */
 .testi-card.is-current {
   opacity: 1;
-  transform: scale(1.02);
+  transform: translateY(-4px);
 }
 
 .testi-quote {

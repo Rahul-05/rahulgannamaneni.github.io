@@ -1,7 +1,7 @@
 import { forwardRef, Suspense, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
-import { LAB_FILTERS, LAB_ITEMS } from '../../data.js';
+import { EMAIL, LAB_FILTERS, LAB_ITEMS } from '../../data.js';
 import Wordmark from '../Wordmark.jsx';
 import { DEMOS } from '../lab/index.js';
 import LabModal from '../lab/LabModal.jsx';
@@ -260,6 +260,31 @@ const Lab = forwardRef(function Lab(_, ref) {
                 </article>
               );
             })}
+            {/* 15 demos in a 4-column grid left the last row with an empty
+                orange slot. This tile fills it — a real action (email me
+                an interaction to build), not a fake demo. */}
+            <article className="lab-card lab-card--cta">
+              <div className="lab-stage lab-stage--cta" aria-hidden="true">
+                <span className="lab-cta-mark">→</span>
+              </div>
+              <div className="lab-card-body">
+                <h3 className="lab-card-title">An interaction you want to see?</h3>
+                <p className="lab-card-note">
+                  The best lab pieces start as a real itch. Tell me one.
+                </p>
+                <div className="lab-chips">
+                  <div className="lab-chip-set">
+                    <span className="lab-chip">Your brief</span>
+                  </div>
+                  <a className="lab-view" href={`mailto:${EMAIL}?subject=Lab%20idea`}>
+                    Tell me
+                    <svg viewBox="0 0 14 14" aria-hidden="true">
+                      <path d="M4 10 10 4M4.6 4H10v5.4" />
+                    </svg>
+                  </a>
+                </div>
+              </div>
+            </article>
           </div>
           <div className="lab-tail" aria-hidden="true" />
         </div>

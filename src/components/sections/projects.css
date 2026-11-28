@@ -42,6 +42,11 @@
   overflow: hidden;
   border-top: 1.5px solid rgba(255, 252, 225, 0.28);
   margin-top: 2vh;
+  /* The grid pans under the fixed PROJECTS headline, and a card caught
+     mid-pan was sliced in half by a hard edge — it read as broken, not as
+     scrolling. Fading both edges says "there is more" instead. */
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 6%, #000 88%, transparent 100%);
+  mask-image: linear-gradient(to bottom, transparent 0, #000 6%, #000 88%, transparent 100%);
 }
 
 .proj-track {
@@ -118,6 +123,13 @@
   object-position: center top;
   display: block;
   transition: transform 0.5s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* The branded covers are 2.54:1, and a 16:9 frame cropped their sides off —
+   the floating product cards that tell the two CPP covers apart were
+   outside the frame entirely. 21:9 keeps them in view. */
+.proj-cover--wide {
+  aspect-ratio: 21 / 9;
 }
 
 .proj-card:hover .proj-cover img {
@@ -462,6 +474,62 @@
   height: 22vh;
 }
 
+/* ── the CTA tile that completes the last row ── */
+/* 7 projects + this tile = 8 cards; the tile spans the two remaining
+   columns of the last row, so the grid ends full instead of with two
+   empty black slots. Same card shape, dashed edge like a coming-soon tile,
+   green for the action. */
+.proj-card--cta {
+  grid-column: span 2;
+  background: rgba(10, 228, 72, 0.07);
+  border-style: dashed;
+  border-color: rgba(10, 228, 72, 0.4);
+  justify-content: center;
+}
+
+.proj-cta-body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 28px;
+}
+
+.proj-cta-k {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #7ef2a4;
+}
+
+.proj-cta-text {
+  font-size: clamp(17px, 1.4vw, 24px);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.2;
+  max-width: 22ch;
+}
+
+.proj-cta-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: var(--green);
+  color: var(--black);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.25s ease;
+}
+
+.proj-cta-btn:hover {
+  transform: translateY(-2px);
+}
+
 /* the year sits next to the company, both under the title */
 .proj-year {
   font-size: 11px;
@@ -517,6 +585,11 @@
     grid-template-columns: minmax(0, 1fr);
     gap: 12px;
     padding-top: 2vh;
+  }
+
+  /* one column: a span-2 tile would force a second implicit column */
+  .proj-card--cta {
+    grid-column: auto;
   }
 
   .proj-cover {

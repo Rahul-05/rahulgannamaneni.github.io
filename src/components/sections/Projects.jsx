@@ -16,7 +16,7 @@ const DWELL_MS = 700; // beat at each end before the section hands over
 // two columns is as many as the covers can take before they stop being
 // readable at a glance. Scrolling pans the grid rather than swapping pages,
 // and each end holds for a beat before the scroll passes to the next section.
-const Projects = forwardRef(function Projects({ onOpen }, ref) {
+const Projects = forwardRef(function Projects({ onOpen, onContact }, ref) {
   const rootRef = useRef(null);
   const trackRef = useRef(null);
   const pos = useRef({ y: 0, max: 0, hitAt: 0 });
@@ -123,8 +123,18 @@ const Projects = forwardRef(function Projects({ onOpen }, ref) {
                       rest fall back to whatever the case study opens with */}
                   {(() => {
                     const art = p.card || p.cover;
+                    // The branded covers are 1700×670 (2.54:1). In a 16:9
+                    // frame object-fit:cover cropped ~30% off the sides, so
+                    // the floating product cards at the corners vanished and
+                    // the two CPP covers — same template, same wordmark —
+                    // read as the same image. A 21:9 frame keeps the corners
+                    // in view; squarer covers keep the 16:9 frame.
+                    const [w, h] = IMAGE_SIZES[art] || [];
+                    const wide = w && h && w / h > 2;
                     return (
-                      <div className={`proj-cover ${art ? '' : 'proj-cover--art'}`}>
+                      <div
+                        className={`proj-cover ${art ? '' : 'proj-cover--art'} ${wide ? 'proj-cover--wide' : ''}`}
+                      >
                         {art ? (
                           <img
                             src={art}
@@ -223,6 +233,22 @@ const Projects = forwardRef(function Projects({ onOpen }, ref) {
                 </article>
               );
             })}
+            {/* 7 projects in a 3-column grid left the last row with one
+                card and two empty black slots. This tile spans the two
+                remaining columns, so the last row is full — and it is a
+                real action (to Contact), not a fake project. */}
+            <article className="proj-card proj-card--cta">
+              <div className="proj-cta-body">
+                <span className="proj-cta-k">Your project next?</span>
+                <p className="proj-cta-text">
+                  Have something that needs designing, building, or both?
+                </p>
+                <button className="proj-cta-btn" onClick={() => onContact?.()}>
+                  Let&rsquo;s talk
+                  <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            </article>
           </div>
           {/* clears the floating Contact button and gives the grid a
               breath before the section hands the scroll over */}
