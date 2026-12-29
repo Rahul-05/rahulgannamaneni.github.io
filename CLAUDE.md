@@ -59,3 +59,6 @@ Accepted on the record, do not "fix" without Rahul's say-so:
 - Architecture refactors deferred as their own changes, not bundled:
   extract `usePanSection` (Projects/Lab duplication) and
   `fitVariableWidth` (Wordmark/FitText/Hero triplication).
+- Cloudflare F1 (101 raw CPP screenshots, ~167MB, in the public source
+  branch): Rahul decided Dec 29, 2026 to keep them as they are. Do not
+  re-flag or delete without his say-so.
