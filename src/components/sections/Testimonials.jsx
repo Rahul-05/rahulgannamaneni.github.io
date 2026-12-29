@@ -5,7 +5,6 @@ import { TESTIMONIALS } from '../../data.js';
 import Wordmark from '../Wordmark.jsx';
 import './testimonials.css';
 
-const STEP_THRESHOLD = 70;
 // Testimonials. The quotes sit on a horizontal rail, so the next one is
 // always visible to the right of the current.
 //
@@ -101,11 +100,15 @@ const Testimonials = forwardRef(function Testimonials(_, ref) {
       rail.addEventListener('pointerdown', onDown);
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
+      // a cancelled touch (browser takes the gesture) must not leave
+      // the rail stuck mid-drag
+      window.addEventListener('pointercancel', onUp);
 
       return () => {
         rail.removeEventListener('pointerdown', onDown);
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
+        window.removeEventListener('pointercancel', onUp);
       };
     },
     { scope: rootRef },
@@ -137,7 +140,7 @@ const Testimonials = forwardRef(function Testimonials(_, ref) {
 
   return (
     <section className="section testi" ref={rootRef}>
-      <Wordmark text="TESTIMONIALS" className="testi-word" vary={false} />
+      <Wordmark as="h2" text="TESTIMONIALS" className="testi-word" vary={false} />
 
       <div className="testi-stage">
         <div className="testi-rail" ref={railRef}>
@@ -146,6 +149,10 @@ const Testimonials = forwardRef(function Testimonials(_, ref) {
               className={`testi-card ${i % TESTIMONIALS.length === index ? 'is-current' : ''}`}
               key={`${t.name}-${i}`}
               onClick={() => go(i % TESTIMONIALS.length)}
+              // the rail renders the set twice for the loop; screen
+              // readers should hear each quote once (Impeccable P2-4)
+              aria-hidden={i >= TESTIMONIALS.length || undefined}
+              inert={i >= TESTIMONIALS.length || undefined}
             >
               <p className="testi-quote">{t.quote}</p>
               <div className="testi-person">

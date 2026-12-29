@@ -3,8 +3,8 @@
 // Nov 4, 2026 master resume (workspace/user/files, also hosted at
 // /resume.pdf) — do not change resume facts here without updating it too.
 
-// The hero ring shows what I do, not project thumbnails.
-// The hero ring shows what I do. Each card carries a `shape` whose drawing
+// The hero ring shows what I do, not project thumbnails. Each card
+// carries a `shape` whose drawing
 // actually means something for that skill, see CardArt.jsx.
 export const RING_CARDS = [
   {
@@ -251,7 +251,7 @@ export const PROJECTS = [
     roles: [
       { icon: 'design', label: 'Product Design' },
       { icon: 'research', label: 'Research' },
-      { icon: 'system', label: 'Product Strategy' },
+      { icon: 'design-system', label: 'Product Strategy' },
     ],
     stack: ['figma', 'miro', 'design-system', 'prototype'],
     pinned: [

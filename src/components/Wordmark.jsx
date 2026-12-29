@@ -2,6 +2,7 @@ import { useRef } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { pinToBaseline, restingHeight } from './baseline.js';
+import { prefersReducedMotion } from '../reducedMotion.js';
 import './wordmark.css';
 
 // A giant display line that spans its container exactly and gives every
@@ -18,6 +19,10 @@ const AXIS_MAX = 150;
 export default function Wordmark({
   text,
   className = '',
+  // Section headlines are headings, not divs with an aria-label most
+  // screen readers ignore (Hallmark F21 / Impeccable P2-3). Callers pass
+  // as="h2"; the default keeps the old div for non-heading uses.
+  as: Tag = 'div',
   cursor = false,
   // `vary` off gives plain, even letters, still fitted edge to edge, just
   // without the uneven top edge. Use it where the type should stay calm.
@@ -116,7 +121,7 @@ export default function Wordmark({
       let onLeave;
       let autoTween;
 
-      if (cursor && vary && !finePointer) {
+      if (cursor && vary && !finePointer && !prefersReducedMotion()) {
         // Sets scaleY directly: driving quickTo setters from inside another
         // tween's onUpdate nests updates within the root loop and the values
         // diverge. This tween already interpolates on its own.
@@ -170,7 +175,7 @@ export default function Wordmark({
   );
 
   return (
-    <div className={`wm ${className}`} ref={rootRef} aria-label={text}>
+    <Tag className={`wm ${className}`} ref={rootRef} aria-label={text}>
       <span className="wm-fit" aria-hidden="true">
         {chars.map((ch, i) => (
           <span className="wm-ch" key={i}>
@@ -178,6 +183,6 @@ export default function Wordmark({
           </span>
         ))}
       </span>
-    </div>
+    </Tag>
   );
 }

@@ -10,11 +10,45 @@ import './about.css';
 // written intro and the capability list sharing the space beneath it.
 const About = forwardRef(function About(_, ref) {
   const rootRef = useRef(null);
+  const hitAt = useRef(0);
 
   useImperativeHandle(ref, () => ({
     el: () => rootRef.current,
-    onDelta: () => 'pass',
-    onEnter() {
+    // On phones this section is taller than the screen and scrolls
+    // natively (about.css overflow-y:auto) — but the virtual-scroll
+    // Observer preventDefaults every swipe, so without this the bottom
+    // was unreachable (Impeccable P1-1). Consume deltas to scroll this
+    // element while it has travel; pass at the ends after a beat.
+    // On desktop it fits one screen, max is 0, and this always passes.
+    onDelta(dy) {
+      const el = rootRef.current;
+      if (!el) return 'pass';
+      const max = el.scrollHeight - el.clientHeight;
+      if (max <= 1) return 'pass';
+      const atStart = el.scrollTop <= 1;
+      const atEnd = el.scrollTop >= max - 1;
+      if ((dy > 0 && atEnd) || (dy < 0 && atStart)) {
+        if (!hitAt.current) {
+          hitAt.current = performance.now();
+          return 'consumed';
+        }
+        if (performance.now() - hitAt.current < 700) return 'consumed';
+        return 'pass';
+      }
+      hitAt.current = 0;
+      el.scrollTop += dy;
+      return 'consumed';
+    },
+    atEnd() {
+      const el = rootRef.current;
+      if (!el) return true;
+      const max = el.scrollHeight - el.clientHeight;
+      return max <= 1 || el.scrollTop >= max - 1;
+    },
+    onEnter(dir) {
+      const el = rootRef.current;
+      if (el) el.scrollTop = dir < 0 ? el.scrollHeight : 0;
+      hitAt.current = 0;
       const q = gsap.utils.selector(rootRef);
       gsap.fromTo(
         q('.about-word'),
@@ -42,8 +76,11 @@ const About = forwardRef(function About(_, ref) {
   return (
     <section className="section about" ref={rootRef}>
       <div className="about-headline">
-        <Wordmark text="DESIGN, BUILD" className="about-word" vary={false} />
-        <Wordmark text="AND SHIP" className="about-word" vary={false} />
+        {/* one heading, two fitted lines */}
+        <h2 className="about-h" aria-label="Design, build and ship">
+          <Wordmark as="span" text="DESIGN, BUILD" className="about-word" vary={false} />
+          <Wordmark as="span" text="AND SHIP" className="about-word" vary={false} />
+        </h2>
         <Sparkle className="about-sparkle" color="#0ae448" />
       </div>
 

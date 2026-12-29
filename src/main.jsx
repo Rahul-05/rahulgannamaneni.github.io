@@ -10,6 +10,8 @@ import App from './App.jsx';
 // Dev helper: lets tooling advance GSAP's clock manually when the tab is
 // backgrounded (rAF paused). Harmless in production.
 if (import.meta.env.DEV) {
+  // content joins check: silent-typo class, see contentCheck.js
+  import('./contentCheck.js').then((m) => m.checkContent());
   window.gsap = gsap;
   // monotonic manual clock, never rewinds the root timeline, so it stays
   // consistent across multiple calls even though gsap.ticker.time is frozen

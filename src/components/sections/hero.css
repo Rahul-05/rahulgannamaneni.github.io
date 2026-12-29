@@ -36,7 +36,7 @@
   top: var(--nav-h);
   left: 0;
   right: 0;
-  height: 37vh;
+  height: 37dvh;
   display: flex;
   align-items: flex-end;
   font-size: clamp(84px, 17vw, 290px);
@@ -79,7 +79,7 @@
   position: relative;
   transform: rotate(-9deg);
   transform-style: preserve-3d;
-  margin-top: 16vh;
+  margin-top: 16dvh;
 }
 
 .ring {
@@ -112,7 +112,7 @@
   position: absolute;
   inset: 0;
   background: var(--off-black);
-  border: 1px solid rgba(255, 252, 225, 0.14);
+  border: 1px solid rgb(var(--cream-rgb) / 0.14);
   border-radius: 13px;
   color: var(--cream);
   overflow: hidden;
@@ -132,7 +132,7 @@
   display: block;
   padding: 8px;
   background: var(--black);
-  border-bottom: 1px solid rgba(255, 252, 225, 0.1);
+  border-bottom: 1px solid rgb(var(--cream-rgb) / 0.1);
 }
 
 .ring-card-body {
@@ -177,9 +177,9 @@
   position: absolute;
   width: 46vw;
   height: 18vw;
-  background: radial-gradient(ellipse at center, rgba(10, 228, 72, 0.22), transparent 65%);
+  background: radial-gradient(ellipse at center, rgb(var(--green-rgb) / 0.22), transparent 65%);
   filter: blur(30px);
-  transform: rotate(-9deg) translateY(9vh) translateZ(-140px);
+  transform: rotate(-9deg) translateY(9dvh) translateZ(-140px);
 }
 
 /* ── tagline ────────────────────────────────────── */
@@ -283,7 +283,7 @@
   }
 
   .ring-tilt {
-    margin-top: 10vh;
+    margin-top: 10dvh;
   }
 
   .ring-card .card-art {
@@ -306,7 +306,7 @@
   }
 
   .hero-title {
-    height: 26vh;
+    height: 26dvh;
   }
 
   .hero-tagline {

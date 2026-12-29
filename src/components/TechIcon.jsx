@@ -180,6 +180,10 @@ const P = {
   ),
 };
 
+// Glyph names, exported for the dev content check: a role icon with no
+// glyph renders nothing, silently (that is how a chip shipped iconless)
+export const TECH_GLYPHS = Object.keys(P);
+
 export const TECH_LABEL = {
   react: 'React',
   typescript: 'TypeScript',

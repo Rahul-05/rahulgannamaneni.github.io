@@ -27,7 +27,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
-npx vite build
+# Local vite only: npx would download an unpinned vite from the registry
+# if node_modules were missing, putting unreviewed code in the deploy path
+if [ ! -x ./node_modules/.bin/vite ]; then
+  echo "node_modules missing — run npm ci first" >&2; exit 1
+fi
+./node_modules/.bin/vite build
 
 # The route pages, 404.html and .nojekyll are written by the route-pages
 # plugin in vite.config.js, so a plain `vite build` produces the same site.

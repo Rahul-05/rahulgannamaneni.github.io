@@ -1,4 +1,5 @@
 .wm {
+  display: block;
   width: 100%;
   overflow: visible; /* letters scale up past the line box */
   user-select: none;

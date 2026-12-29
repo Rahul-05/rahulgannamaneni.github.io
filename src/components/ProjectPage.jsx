@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { PROJECTS } from '../data.js';
-import { CASE_SECTIONS } from '../caseStudy.js';
 import { CASE_CONTENT } from '../caseContent.js';
 import SectionTag from './SectionTag.jsx';
 import CaseIcon from './CaseIcon.jsx';
@@ -32,9 +31,11 @@ export default function ProjectPage({ project, onClose, onOpen }) {
   const asideRef = useRef(null);
   // whether the summary has room to be worth reading in the panel
   const [summaryInline, setSummaryInline] = useState(false);
-  const [active, setActive] = useState((CASE_CONTENT[project.sections] || CASE_SECTIONS)[0].id);
+  const [active, setActive] = useState(CASE_CONTENT[project.sections][0].id);
 
-  const sections = CASE_CONTENT[project.sections] || CASE_SECTIONS;
+  // No fallback template: a typo'd sections key should crash loudly in
+  // dev (contentCheck.js catches it earlier), not publish placeholder copy
+  const sections = CASE_CONTENT[project.sections];
   const idx = PROJECTS.findIndex((p) => p.n === project.n);
   const next = PROJECTS[(idx + 1) % PROJECTS.length];
 
