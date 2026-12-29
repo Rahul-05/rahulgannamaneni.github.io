@@ -155,11 +155,11 @@ const Lab = forwardRef(function Lab(_, ref) {
   return (
     <section className="section lab" ref={rootRef}>
       <div className="lab-headline">
-        <Wordmark text="INTERACTION" className="lab-word" vary={false} />
+        <Wordmark as="h2" text="INTERACTION" className="lab-word" vary={false} />
         <span className="lab-script">&amp; animation</span>
       </div>
 
-      <div className="lab-filters" role="tablist" aria-label="Filter experiments">
+      <div className="lab-filters" aria-label="Filter experiments">
         {LAB_FILTERS.map((f) => {
           const count =
             f.id === 'all'
@@ -168,8 +168,7 @@ const Lab = forwardRef(function Lab(_, ref) {
           return (
             <button
               key={f.id}
-              role="tab"
-              aria-selected={filter === f.id}
+              aria-pressed={filter === f.id}
               className={`lab-filter ${filter === f.id ? 'is-on' : ''}`}
               onClick={() => setFilter(f.id)}
             >
@@ -208,8 +207,7 @@ const Lab = forwardRef(function Lab(_, ref) {
                     <button
                       className="lab-stage-tap"
                       onClick={() => setOpen(item)}
-                      tabIndex={-1}
-                      aria-hidden="true"
+                      aria-label={`Open ${item.title}`}
                     />
                   </div>
 

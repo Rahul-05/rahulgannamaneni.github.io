@@ -12,18 +12,16 @@ import Testimonials from './components/sections/Testimonials.jsx';
 import Projects from './components/sections/Projects.jsx';
 import Contact from './components/sections/Contact.jsx';
 import ProjectPage from './components/ProjectPage.jsx';
-import { PROJECTS, projectBySlug } from './data.js';
+import { projectBySlug } from './data.js';
 import { onOverlay } from './overlay.js';
+import { prefersReducedMotion } from './reducedMotion.js';
 
 gsap.registerPlugin(Observer);
 
 // Respect the OS reduced-motion setting: section transitions become
-// instant, and the preloader / hero intros are shortened the same way
-// (see Preloader.jsx and global.css). Motion is the site's signature,
-// but it should never be forced on someone who asked for less of it.
-const prefersReducedMotion = () =>
-  typeof window !== 'undefined' &&
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+// instant, entrances settle immediately, the ring stops drifting and the
+// preloader is skipped (see reducedMotion.js). Motion is the site's
+// signature, but it should never be forced on someone who asked for less.
 
 const SECTION_COUNT = 6;
 const WHEEL_THRESHOLD = 60; // accumulated delta before a section transition fires
@@ -69,7 +67,6 @@ export default function App() {
         `/${project.slug}${window.location.search}${window.location.hash}`,
       );
   }, [project]);
-  const stageRef = useRef(null);
   const handles = useRef([]);
   const engine = useRef({ index: 0, animating: false, accum: 0, decayTimer: null });
 
@@ -85,6 +82,9 @@ export default function App() {
 
     // Reduced motion: no tilt, no slide — swap sections instantly.
     if (prefersReducedMotion()) {
+      // the scroll cue reads atEnd; set it here too, or it keeps the
+      // outgoing section's value until the next wheel delta (bug B2)
+      setAtEnd(!handles.current[next]?.atEnd);
       const incoming = handles.current[next]?.el();
       const outgoing = handles.current[s.index]?.el();
       setNavDark(DARK_NAV_SECTIONS.has(next));
@@ -201,6 +201,14 @@ export default function App() {
     window.__delta = handleDelta;
   }
 
+  // Reduced motion: every GSAP tween (section entrances, pan slides,
+  // scribble pops) settles effectively instantly. The ring drift and
+  // wordmark wave are ticker/loop based, so they are gated separately
+  // in Hero.jsx / Wordmark.jsx; CSS motion is killed in global.css.
+  useEffect(() => {
+    if (prefersReducedMotion()) gsap.globalTimeline.timeScale(100);
+  }, []);
+
   // reveal the hero beneath the preloader on mount
   useGSAP(() => {
     const hero = handles.current[0]?.el();
@@ -244,7 +252,9 @@ export default function App() {
     const onKey = (e) => {
       const t = e.target;
       if (t && (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT' || t.isContentEditable)) return;
-      const s = engine.current;
+      // arrows belong to a focused control (button, link, rail) when one
+      // has focus; Page/Home/End still move sections
+      if (e.key.startsWith('Arrow') && t?.closest?.('button, a, [role="button"]')) return;
       if (e.key === 'ArrowDown' || e.key === 'PageDown') {
         e.preventDefault();
         handleDelta(80);
@@ -313,7 +323,7 @@ export default function App() {
 
   return (
     <>
-      <div className="stage" ref={stageRef}>
+      <div className="stage">
         <Hero ref={setHandle(0)} onSeeWork={() => navigate(1)} />
         <Projects ref={setHandle(1)} onOpen={setProject} onContact={() => navigate(5)} />
         <Lab ref={setHandle(2)} />

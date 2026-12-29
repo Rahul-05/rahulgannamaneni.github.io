@@ -5,6 +5,7 @@ import { RING_CARDS, WORDMARK } from '../../data.js';
 import CardArt from '../CardArt.jsx';
 import { pinToBaseline, restingHeight } from '../baseline.js';
 import { ArrowDown } from '../Scribbles.jsx';
+import { prefersReducedMotion } from '../../reducedMotion.js';
 import './hero.css';
 
 const CARD_STEP = 360 / RING_CARDS.length;
@@ -141,7 +142,7 @@ const Hero = forwardRef(function Hero({ onSeeWork }, ref) {
       const LIFT = 0.78; // how much taller a letter gets right under it
 
       let autoTween;
-      if (!FINE_POINTER) {
+      if (!FINE_POINTER && !prefersReducedMotion()) {
         // NOTE: sets scaleY directly rather than through the quickTo setters.
         // Driving a quickTo from inside another tween's onUpdate nests one
         // tween's update inside the root update loop, the deltas go unstable
@@ -188,12 +189,17 @@ const Hero = forwardRef(function Hero({ onSeeWork }, ref) {
       const ring = ringRef.current;
       const s = spin.current;
 
-      // slow idle drift, drag offset layered on top
+      // slow idle drift, drag offset layered on top. Reduced motion: no
+      // drift at all (drag still works). Hover/focus pauses it so a card
+      // can actually be read (Hallmark 18/27).
+      const reduced = prefersReducedMotion();
+      let driftPaused = false;
       const driftTicker = () => {
-        s.base += (DRIFT_SPEED * gsap.ticker.deltaRatio(60)) / 60;
+        if (!driftPaused) s.base += (DRIFT_SPEED * gsap.ticker.deltaRatio(60)) / 60;
         gsap.set(ring, { rotationY: -(s.base + s.drag) });
       };
-      gsap.ticker.add(driftTicker);
+      if (!reduced) gsap.ticker.add(driftTicker);
+      else gsap.set(ring, { rotationY: -(s.base + s.drag) });
 
       // drag to spin, with inertia on release
       let dragging = false;
@@ -233,12 +239,20 @@ const Hero = forwardRef(function Hero({ onSeeWork }, ref) {
         });
       };
 
+      const pauseDrift = () => { driftPaused = true; };
+      const resumeDrift = () => { driftPaused = false; };
+      scene.addEventListener('pointerenter', pauseDrift);
+      scene.addEventListener('pointerleave', resumeDrift);
+      scene.addEventListener('focusin', pauseDrift);
+      scene.addEventListener('focusout', resumeDrift);
       scene.addEventListener('pointerdown', onDown);
       window.addEventListener('pointermove', onMove);
       window.addEventListener('pointerup', onUp);
 
-      // idle float, the whole band gently bobs and sways
-      gsap.to('.ring-tilt', {
+      // idle float, the whole band gently bobs and sways (not for
+      // reduced-motion visitors: a band that never stops moving is
+      // exactly what they asked not to see)
+      if (!reduced) gsap.to('.ring-tilt', {
         y: '+=14',
         rotation: '+=1.2',
         duration: 3.6,
@@ -249,7 +263,7 @@ const Hero = forwardRef(function Hero({ onSeeWork }, ref) {
 
       // Each card drifts on its own so the band never reads as one rigid
       // ring, staggered offsets and durations keep them out of sync.
-      gsap.utils.toArray('.ring-card-float').forEach((card, i) => {
+      if (!reduced) gsap.utils.toArray('.ring-card-float').forEach((card, i) => {
         gsap.to(card, {
           y: i % 2 ? 26 : -26,
           duration: 2.1 + (i % 4) * 0.55,
@@ -276,6 +290,10 @@ const Hero = forwardRef(function Hero({ onSeeWork }, ref) {
         rootRef.current?.removeEventListener('pointerleave', onLeave);
         autoTween?.kill();
         gsap.ticker.remove(driftTicker);
+        scene.removeEventListener('pointerenter', pauseDrift);
+        scene.removeEventListener('pointerleave', resumeDrift);
+        scene.removeEventListener('focusin', pauseDrift);
+        scene.removeEventListener('focusout', resumeDrift);
         scene.removeEventListener('pointerdown', onDown);
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);

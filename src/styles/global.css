@@ -12,6 +12,11 @@
   --lilac: #9d95ff;
   --blue: #00bae2;
   --white: #fffce1;
+  /* rgb triplets for alpha variants: rgb(var(--cream-rgb) / 0.5) instead of
+     a raw rgba() literal that bypasses the token (Hallmark gate 48) */
+  --cream-rgb: 255 252 225;
+  --black-rgb: 14 16 15;
+  --green-rgb: 10 228 72;
   --surface-75: #bbbaa6;
   --surface-50: #7c7c6f;
   --surface-25: #42433d;
@@ -46,16 +51,42 @@ body {
 body {
   font-family: var(--font-body);
   background: var(--black);
-  color: var(--black);
+  /* sections set their own grounds and ink; cream is the safe default for
+     any stray text that ever paints on the body ground */
+  color: var(--cream);
   overflow: hidden; /* virtual scroll — the app drives everything */
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
 
 #root {
   height: 100dvh;
-  width: 100vw;
+  width: 100%;
   overflow: hidden;
+}
+
+/* Keyboard focus gets a designed ring on every section ground. Instant,
+   no transition, and mouse users never see it (Hallmark 26a / Impeccable
+   P2-1: there was no :focus-visible rule anywhere in core CSS). */
+:focus-visible {
+  outline: 2px solid var(--green);
+  outline-offset: 3px;
+}
+
+/* Pressed state for controls that do not already move (Hallmark 26b) */
+button:active,
+a:active {
+  transform: translateY(1px);
+}
+
+::selection {
+  background: var(--green);
+  color: var(--black);
+}
+
+:root {
+  scrollbar-color: var(--surface-25) var(--black);
 }
 
 button {
@@ -90,10 +121,6 @@ img {
   will-change: transform;
 }
 
-.section.is-active {
-  visibility: visible;
-}
-
 /* giant condensed display type — variable width/weight axes let each
    headline pick its own proportions, like the reference's HeadingNow */
 .display {
@@ -106,19 +133,6 @@ img {
   text-transform: uppercase;
   line-height: 0.84;
   letter-spacing: 0;
-}
-
-/* wider cut for mid-size statements */
-.display--mid {
-  font-stretch: 72%;
-  font-variation-settings:
-    'wdth' 72,
-    'wght' 900;
-}
-
-.display--stretch {
-  transform: scaleY(1.18);
-  transform-origin: top left;
 }
 
 /* char-split reveal masks */

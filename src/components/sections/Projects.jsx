@@ -5,17 +5,17 @@ import { PROJECTS } from '../../data.js';
 import { IMAGE_SIZES } from '../../imageSizes.js';
 import Wordmark from '../Wordmark.jsx';
 import CardArt from '../CardArt.jsx';
-import TechIcon, { TECH_LABEL } from '../TechIcon.jsx';
+import TechIcon from '../TechIcon.jsx';
 import './projects.css';
 
 const DWELL_MS = 700; // beat at each end before the section hands over
 
-// Work: a giant wordmark, with the eight projects as a
-// two-up grid of cards beneath it. Each card leads with the cover image,
-// because a list of titles and role chips asks people to imagine the work --
-// two columns is as many as the covers can take before they stop being
-// readable at a glance. Scrolling pans the grid rather than swapping pages,
-// and each end holds for a beat before the scroll passes to the next section.
+// Work: a giant wordmark, with the seven projects (plus a CTA tile
+// completing the last row) as a three-up grid of cards beneath it. Each
+// card leads with the cover image, because a list of titles and role chips
+// asks people to imagine the work. Scrolling pans the grid rather than
+// swapping pages, and each end holds for a beat before the scroll passes
+// to the next section.
 const Projects = forwardRef(function Projects({ onOpen, onContact }, ref) {
   const rootRef = useRef(null);
   const trackRef = useRef(null);
@@ -101,7 +101,7 @@ const Projects = forwardRef(function Projects({ onOpen, onContact }, ref) {
   return (
     <section className="section proj" ref={rootRef}>
       <div className="proj-headline">
-        <Wordmark text="PROJECTS" className="proj-word" vary={false} />
+        <Wordmark as="h2" text="PROJECTS" className="proj-word" vary={false} />
         <span className="proj-script">my</span>
       </div>
 

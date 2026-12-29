@@ -16,7 +16,7 @@
   bottom: 20px;
   z-index: 2;
   padding: 8px 14px;
-  border: 1px solid rgba(255, 252, 225, 0.35);
+  border: 1px solid rgb(var(--cream-rgb) / 0.35);
   border-radius: 999px;
   background: transparent;
   color: var(--cream);
@@ -55,7 +55,7 @@
 /* each line justifies to the full column width — different letters end up
    different widths, which is the follow.art look */
 .pre-name-line {
-  font-size: 22vh;
+  font-size: 22dvh;
   line-height: 1.5; /* headroom above the baseline for the tallest letters */
 }
 
@@ -92,21 +92,21 @@
 
 .pre-sprite {
   position: absolute;
-  top: calc(96vh - 43.4vh);
-  height: 43.4vh; /* 70% of the original 62vh */
-  width: calc(43.4vh * var(--sprite-ratio, 0.755));
+  top: calc(96dvh - 43.4dvh);
+  height: 43.4dvh; /* 70% of the original 62dvh */
+  width: calc(43.4dvh * var(--sprite-ratio, 0.755));
 }
 
 /* ══════════ loader: phone ══════════ */
 @media (max-width: 720px) {
   .pre-name-line {
-    font-size: 13vh;
+    font-size: 13dvh;
   }
 
   /* the character shrinks so the panel edge and the name both stay visible */
   .pre-sprite {
-    top: calc(96vh - 40vh);
-    height: 40vh;
-    width: calc(40vh * var(--sprite-ratio, 0.755));
+    top: calc(96dvh - 40dvh);
+    height: 40dvh;
+    width: calc(40dvh * var(--sprite-ratio, 0.755));
   }
 }

@@ -1,7 +1,7 @@
 // ── Per-project case studies ─────────────────────────────────────────
 // Written from the previous portfolio's own write-ups. Projects reference
-// these by the `sections` key in data.js; anything without one falls back
-// to the generic template in caseStudy.js.
+// these by the `sections` key in data.js; every project must have one
+// (src/contentCheck.js verifies the join in dev).
 //
 // Block types are the same as the template: prose, split, list, stats,
 // quote, steps, gallery. `src` on a media block points at a real image in

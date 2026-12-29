@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import PhoneFrame from './frames/PhoneFrame.jsx';
 import capture from './capture.js';
-import { scaleOf } from './frames/scale.js';
 import './SendMoney.css';
 
 // Sending money, which is the clearest case there is for making an action

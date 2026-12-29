@@ -3,14 +3,7 @@
   color: var(--black);
   display: flex;
   flex-direction: column;
-  padding: calc(var(--nav-h) + 1.5vh) var(--pad) 0;
-}
-
-.lab-kicker {
-  text-align: center;
-  font-size: clamp(13px, 1.35vw, 19px);
-  font-weight: 600;
-  margin-bottom: 1vh;
+  padding: calc(var(--nav-h) + 1.5dvh) var(--pad) 0;
 }
 
 .lab-headline {
@@ -19,16 +12,16 @@
 }
 
 .lab-word {
-  font-size: 14vh;
+  font-size: 14dvh;
   color: var(--black);
 }
 
 .lab-script {
   position: absolute;
   right: 1%;
-  bottom: 0.4vh;
+  bottom: 0.4dvh;
   font-family: var(--font-marker);
-  font-size: 5vh;
+  font-size: 5dvh;
   color: var(--cream);
   transform: rotate(-6deg);
   text-transform: none;
@@ -40,8 +33,8 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  padding: 2vh 0 1.6vh;
-  border-bottom: 1.5px solid rgba(14, 16, 15, 0.3);
+  padding: 2dvh 0 1.6dvh;
+  border-bottom: 1.5px solid rgb(var(--black-rgb) / 0.3);
 }
 
 .lab-filter {
@@ -49,7 +42,7 @@
   align-items: center;
   gap: 7px;
   padding: 8px 15px;
-  border: 1.5px solid rgba(14, 16, 15, 0.3);
+  border: 1.5px solid rgb(var(--black-rgb) / 0.3);
   border-radius: 999px;
   font-size: 12.5px;
   font-weight: 600;
@@ -103,14 +96,14 @@
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: clamp(10px, 1.1vw, 18px);
-  padding-top: 2.4vh;
+  padding-top: 2.4dvh;
 }
 
 .lab-card {
   display: flex;
   flex-direction: column;
-  background: rgba(255, 252, 225, 0.62);
-  border: 1px solid rgba(14, 16, 15, 0.22);
+  background: rgb(var(--cream-rgb) / 0.62);
+  border: 1px solid rgb(var(--black-rgb) / 0.22);
   border-radius: 16px;
   overflow: hidden;
   min-width: 0;
@@ -138,9 +131,9 @@
   /* a device sitting on a flat fill looks pasted on; the light source gives
      the frame's own shadow something to fall onto */
   background:
-    radial-gradient(120% 90% at 50% 0%, rgba(255, 252, 225, 0.5), transparent 70%),
-    rgba(14, 16, 15, 0.09);
-  border-bottom: 1px solid rgba(14, 16, 15, 0.16);
+    radial-gradient(120% 90% at 50% 0%, rgb(var(--cream-rgb) / 0.5), transparent 70%),
+    rgb(var(--black-rgb) / 0.09);
+  border-bottom: 1px solid rgb(var(--black-rgb) / 0.16);
   overflow: hidden;
 }
 
@@ -231,7 +224,7 @@
 .lab-card-note {
   font-size: clamp(11.5px, 0.82vw, 13px);
   line-height: 1.4;
-  color: rgba(14, 16, 15, 0.72);
+  color: rgb(var(--black-rgb) / 0.72);
   display: -webkit-box;
   -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
@@ -266,38 +259,38 @@
   letter-spacing: 0.03em;
   padding: 4px 9px;
   border-radius: 999px;
-  background: rgba(14, 16, 15, 0.1);
+  background: rgb(var(--black-rgb) / 0.1);
 }
 
 /* tools read as outlines so they are distinct from the category chips */
 .lab-chip--tool {
   background: transparent;
-  border: 1px solid rgba(14, 16, 15, 0.3);
+  border: 1px solid rgb(var(--black-rgb) / 0.3);
 }
 
 .lab-chip--more {
   background: none;
   padding-left: 2px;
   padding-right: 2px;
-  color: rgba(14, 16, 15, 0.45);
+  color: rgb(var(--black-rgb) / 0.72);
 }
 
 .lab-tail {
-  height: 16vh;
+  height: 16dvh;
 }
 
 /* ── the CTA tile that completes the last row ── */
 .lab-card--cta {
   background: var(--black);
   color: var(--cream);
-  border-color: rgba(14, 16, 15, 0.4);
+  border-color: rgb(var(--black-rgb) / 0.4);
 }
 
 .lab-stage--cta {
   display: grid;
   place-items: center;
   background: var(--black);
-  border-bottom-color: rgba(255, 252, 225, 0.2);
+  border-bottom-color: rgb(var(--cream-rgb) / 0.2);
 }
 
 .lab-cta-mark {
@@ -308,11 +301,11 @@
 }
 
 .lab-card--cta .lab-card-note {
-  color: rgba(255, 252, 225, 0.72);
+  color: rgb(var(--cream-rgb) / 0.72);
 }
 
 .lab-card--cta .lab-chip {
-  background: rgba(255, 252, 225, 0.12);
+  background: rgb(var(--cream-rgb) / 0.12);
 }
 
 .lab-card--cta .lab-view {
@@ -336,14 +329,11 @@
 /* ══════════ phone ══════════ */
 @media (max-width: 720px) {
   .lab {
-    padding: calc(var(--nav-h) + 1vh) var(--pad) 0;
+    padding: calc(var(--nav-h) + 1dvh) var(--pad) 0;
   }
 
-  .lab-kicker {
-    font-size: 11.5px;
-  }
   .lab-word {
-    font-size: 8.6vh;
+    font-size: 8.6dvh;
   }
 
   /* one line of wordmark leaves no room beside it, so the script drops to
@@ -351,17 +341,17 @@
   .lab-script {
     position: static;
     display: block;
-    font-size: 3.4vh;
+    font-size: 3.4dvh;
     text-align: right;
     transform: rotate(-3deg);
-    margin: -0.6vh 2% 0 0;
+    margin: -0.6dvh 2% 0 0;
   }
 
   .lab-filters {
     flex-wrap: nowrap;
     overflow-x: auto;
     scrollbar-width: none;
-    padding: 1.4vh 0 1.2vh;
+    padding: 1.4dvh 0 1.2dvh;
   }
 
   .lab-filters::-webkit-scrollbar {
@@ -405,6 +395,6 @@
     font-size: 12.5px;
   }
   .lab-tail {
-    height: 12vh;
+    height: 12dvh;
   }
 }

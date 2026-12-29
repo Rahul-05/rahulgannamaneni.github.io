@@ -2,7 +2,7 @@
 // Each one is a whole flow inside a device frame rather than a single
 // control, so the frames in ./frames are shared and nothing else is.
 //
-// Lazy-loaded: the 16 demos used to ship in the one main bundle (517KB,
+// Lazy-loaded: the 15 demos used to ship in the one main bundle (517KB,
 // over Vite's 500KB warning). Each demo is now its own chunk, fetched when
 // the Lab section renders it. Callers must render DEMOS[id] inside
 // <Suspense> — see Lab.jsx / LabModal.jsx. Imports are written out

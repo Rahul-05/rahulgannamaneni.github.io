@@ -42,6 +42,7 @@ export default function Nav({ onNavigate, dark = false, index = 0, total = 5 }) 
             <button
               key={l.label}
               className={`nav-link ui-label ${index === l.index ? 'is-current' : ''}`}
+              aria-current={index === l.index || undefined}
               onClick={() => go(l.index)}
             >
               <span className="nav-link-label">{l.label}</span>

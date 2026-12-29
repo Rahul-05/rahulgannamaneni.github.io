@@ -5,6 +5,17 @@
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#0e100f" />
+    <meta name="referrer" content="strict-origin-when-cross-origin" />
+    <!-- GitHub Pages serves no custom headers, so the CSP rides in a meta
+         tag. Everything is self-hosted (fonts, images, scripts, the mise
+         demo frames); style needs 'unsafe-inline' for GSAP/React inline
+         styles, and the JSON-LD block is allowlisted by hash. Framing
+         protection (frame-ancestors) cannot be set this way — that needs
+         a CDN or a different host. -->
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'self'; script-src 'self' 'sha256-CDnctK9aKYPjgLmHgv8z1L2YEopifDlcBFiCQjSsxY8='; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; frame-src 'self'; connect-src 'self'; media-src 'self' data: blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' mailto:"
+    />
     <link rel="canonical" href="https://rahulraog.com/" />
     <meta
       name="description"

@@ -5,6 +5,7 @@ import Sprite from './Sprite.jsx';
 import FitText from './FitText.jsx';
 import { pinToBaseline, restingHeight } from './baseline.js';
 import { WORDMARK } from '../data.js';
+import { prefersReducedMotion } from '../reducedMotion.js';
 import './preloader.css';
 
 const PUSH_STRIP = '/character/push-cycle.webp';
@@ -79,10 +80,10 @@ export default function Preloader({ onDone }) {
         },
       });
       tlRef.current = tl;
-      // Reduced motion: the loader still plays, but fast — nobody should
-      // sit through a ~4s push cycle they asked not to see.
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        tl.timeScale(5);
+      // Reduced motion: skip the loader outright. Speeding a push cycle
+      // up 5x is still a push cycle nobody asked to see.
+      if (prefersReducedMotion()) {
+        tl.timeScale(100);
       }
 
       // one grinding heave, the panel gives, then creeps back

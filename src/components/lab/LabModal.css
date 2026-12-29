@@ -33,9 +33,8 @@
   animation: labmodal-rise 0.4s cubic-bezier(0.2, 0.9, 0.2, 1) both;
 }
 
-.labmodal-panel:focus-visible {
-  outline: none;
-}
+/* focus ring: the global :focus-visible rule in global.css applies here
+   too — this panel used to opt out with outline:none */
 
 @keyframes labmodal-fade {
   from {

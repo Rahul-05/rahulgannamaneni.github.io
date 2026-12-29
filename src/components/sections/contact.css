@@ -11,8 +11,8 @@
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: 4vh;
-  padding: calc(var(--nav-h) + 2vh) var(--pad) 2vh;
+  gap: 4dvh;
+  padding: calc(var(--nav-h) + 2dvh) var(--pad) 2dvh;
 }
 
 /* ── HIRE ── */
@@ -21,7 +21,7 @@
 }
 
 .contact-word {
-  font-size: 26vh;
+  font-size: 26dvh;
   color: var(--black);
 }
 
@@ -30,7 +30,7 @@
   left: 41%;
   top: 34%;
   font-family: var(--font-marker);
-  font-size: 9vh;
+  font-size: 9dvh;
   color: var(--cream);
   transform: rotate(-8deg);
   text-transform: none;
@@ -43,7 +43,7 @@
   display: flex;
   flex-direction: column;
   align-items: flex-start;
-  gap: 2.4vh;
+  gap: 2.4dvh;
 }
 
 .contact-lede {
@@ -144,7 +144,7 @@
   grid-template-columns: 1fr 1fr 1fr;
   align-items: end;
   padding: 16px var(--pad);
-  border-top: 1.5px solid rgba(14, 16, 15, 0.35);
+  border-top: 1.5px solid rgb(var(--black-rgb) / 0.35);
   color: var(--black);
   font-size: 12.5px;
   font-weight: 500;
@@ -183,17 +183,23 @@
 
 /* ══════════ contact: phone ══════════ */
 @media (max-width: 720px) {
+  /* taller than a short phone: scroll natively, Contact.jsx consumes
+     deltas until its own travel ends (same pattern as About) */
+  .contact {
+    overflow-y: auto;
+  }
+
   .contact-main {
-    padding: calc(var(--nav-h) + 1vh) var(--pad) 2vh;
-    gap: 3vh;
+    padding: calc(var(--nav-h) + 1dvh) var(--pad) 2dvh;
+    gap: 3dvh;
     justify-content: flex-start;
   }
 
   .contact-word {
-    font-size: 15vh;
+    font-size: 15dvh;
   }
   .contact-me {
-    font-size: 5.4vh;
+    font-size: 5.4dvh;
     left: 38%;
     top: 30%;
   }
