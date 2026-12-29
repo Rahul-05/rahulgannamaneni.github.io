@@ -1,14 +1,12 @@
 import { forwardRef, useImperativeHandle, useRef } from 'react';
 import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
 import { PROJECTS } from '../../data.js';
 import { IMAGE_SIZES } from '../../imageSizes.js';
 import Wordmark from '../Wordmark.jsx';
 import CardArt from '../CardArt.jsx';
 import TechIcon from '../TechIcon.jsx';
 import './projects.css';
-
-const DWELL_MS = 700; // beat at each end before the section hands over
+import { usePanSection } from '../../usePanSection.js';
 
 // Work: a giant wordmark, with the seven projects (plus a CTA tile
 // completing the last row) as a three-up grid of cards beneath it. Each
@@ -19,65 +17,16 @@ const DWELL_MS = 700; // beat at each end before the section hands over
 const Projects = forwardRef(function Projects({ onOpen, onContact }, ref) {
   const rootRef = useRef(null);
   const trackRef = useRef(null);
-  const pos = useRef({ y: 0, max: 0, hitAt: 0 });
-  const slideTo = useRef(null);
-
-  const measure = () => {
-    const track = trackRef.current;
-    const view = track?.parentElement;
-    if (!track || !view) return;
-    pos.current.max = Math.max(0, track.scrollHeight - view.clientHeight);
-    pos.current.y = gsap.utils.clamp(-pos.current.max, 0, pos.current.y);
-    slideTo.current?.(pos.current.y);
-  };
-
-  useGSAP(
-    () => {
-      slideTo.current = gsap.quickTo(trackRef.current, 'y', {
-        duration: 0.5,
-        ease: 'power3',
-      });
-      measure();
-      window.addEventListener('resize', measure);
-      return () => window.removeEventListener('resize', measure);
-    },
-    { scope: rootRef },
-  );
+  const pan = usePanSection(trackRef);
 
   useImperativeHandle(ref, () => ({
     el: () => rootRef.current,
 
-    // the scroll cue only appears once there is nothing left to pan
-    atEnd: () => pos.current.y <= -pos.current.max + 1,
-
-    onDelta(dy) {
-      const s = pos.current;
-      const atEnd = (dy > 0 && s.y <= -s.max + 1) || (dy < 0 && s.y >= -1);
-
-      if (atEnd) {
-        // Hold briefly on first arriving at an end, so the last (or first)
-        // project is actually readable before the page moves on. A second
-        // deliberate scroll after the beat hands over.
-        if (!s.hitAt) {
-          s.hitAt = performance.now();
-          return 'consumed';
-        }
-        if (performance.now() - s.hitAt < DWELL_MS) return 'consumed';
-        return 'pass';
-      }
-
-      s.hitAt = 0;
-      s.y = gsap.utils.clamp(-s.max, 0, s.y - dy * 1.15);
-      slideTo.current?.(s.y);
-      return 'consumed';
-    },
+    atEnd: pan.atEnd,
+    onDelta: pan.onDelta,
 
     onEnter(dir) {
-      measure();
-      pos.current.hitAt = 0;
-      // arriving from below starts at the bottom of the stack
-      pos.current.y = dir < 0 ? -pos.current.max : 0;
-      gsap.set(trackRef.current, { y: pos.current.y });
+      pan.enter(dir);
 
       const q = gsap.utils.selector(rootRef);
       gsap.fromTo(

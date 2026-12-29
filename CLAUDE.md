@@ -56,9 +56,10 @@ Accepted on the record, do not "fix" without Rahul's say-so:
   loads third-party code.
 - Ponytail "coming soon" tile (~90 lines, currently unused): kept, PACT AI
   may land as a soon tile.
-- Architecture refactors deferred as their own changes, not bundled:
-  extract `usePanSection` (Projects/Lab duplication) and
-  `fitVariableWidth` (Wordmark/FitText/Hero triplication).
+- Architecture refactors done Dec 29, 2026 as their own change:
+  `src/usePanSection.js` (Projects/Lab pan+dwell, Lab's ResizeObserver
+  and moveTo routing now cover both) and `src/fitWidth.js`
+  (Wordmark/FitText/Hero headline fitting, 98.5% rule in one place).
 - Cloudflare F1 (101 raw CPP screenshots, ~167MB, in the public source
   branch): Rahul decided Dec 29, 2026 to keep them as they are. Do not
   re-flag or delete without his say-so.

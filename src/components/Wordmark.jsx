@@ -3,6 +3,7 @@ import gsap from 'gsap';
 import { useGSAP } from '@gsap/react';
 import { pinToBaseline, restingHeight } from './baseline.js';
 import { prefersReducedMotion } from '../reducedMotion.js';
+import { fitVariableWidth, onRefit } from '../fitWidth.js';
 import './wordmark.css';
 
 // A giant display line that spans its container exactly and gives every
@@ -13,9 +14,6 @@ import './wordmark.css';
 // undistorted. Heights scale about each glyph's measured baseline, so the
 // feet stay planted while the tops move. With `cursor`, letters near the
 // pointer stretch and settle back as it passes.
-const AXIS_MIN = 50;
-const AXIS_MAX = 150;
-
 export default function Wordmark({
   text,
   className = '',
@@ -46,35 +44,7 @@ export default function Wordmark({
         );
       };
 
-      const fitWidth = () => {
-        const avail = contentWidth();
-        if (!avail) return;
-        // Fit to 98.5% of the box, not 100%: glyph ink overhangs its
-        // measured advance at 900 weight, and a line fitted to exactly
-        // 100% had its first and last letters clipped by the section edge
-        // (Hero R/O, TESTIMONIALS final S). The 1.5% is the breathing room.
-        const target = avail * 0.985;
-        gsap.set(fit, { scaleX: 1 });
-        const widthAt = (wdth) => {
-          fit.style.fontVariationSettings = `"wdth" ${wdth}, "wght" 900`;
-          return fit.getBoundingClientRect().width;
-        };
-        let lo = AXIS_MIN;
-        let hi = AXIS_MAX;
-        if (widthAt(AXIS_MAX) <= target) lo = AXIS_MAX;
-        else if (widthAt(AXIS_MIN) >= target) lo = AXIS_MIN;
-        else {
-          for (let i = 0; i < 14; i += 1) {
-            const mid = (lo + hi) / 2;
-            if (widthAt(mid) <= target) lo = mid;
-            else hi = mid;
-          }
-        }
-        const natural = widthAt(lo);
-        if (natural > 0) {
-          gsap.set(fit, { scaleX: target / natural, transformOrigin: 'left bottom' });
-        }
-      };
+      const fitWidth = () => fitVariableWidth(fit, contentWidth());
 
       // 9 letters (the wordmark this was tuned on) keeps the full swing;
       // longer words get progressively less so the glyphs stay legible
@@ -94,23 +64,10 @@ export default function Wordmark({
 
       fitWidth();
       seat();
-      document.fonts?.ready.then(() => {
+      const stopRefit = onRefit(() => {
         fitWidth();
         seat();
       });
-
-      const onResize = () => {
-        fitWidth();
-        seat();
-      };
-      window.addEventListener('resize', onResize);
-      // The variable font can finish loading after fonts.ready resolves,
-      // and a fit taken against the fallback face is too narrow — the real
-      // face then overflows the box and clips the edge letters. Re-fit on
-      // load and once more shortly after, so the settled width is the real
-      // font's width.
-      window.addEventListener('load', onResize);
-      const refitTimer = setTimeout(onResize, 600);
 
       // A touch device has no cursor to follow, so the skyline drives itself:
       // a peak travels back and forth across the word on a loop, giving the
@@ -163,9 +120,7 @@ export default function Wordmark({
       }
 
       return () => {
-        window.removeEventListener('resize', onResize);
-        window.removeEventListener('load', onResize);
-        clearTimeout(refitTimer);
+        stopRefit();
         if (onMove) window.removeEventListener('pointermove', onMove);
         if (onLeave) root.removeEventListener('pointerleave', onLeave);
         autoTween?.kill();

@@ -6,6 +6,7 @@ import CardArt from '../CardArt.jsx';
 import { pinToBaseline, restingHeight } from '../baseline.js';
 import { ArrowDown } from '../Scribbles.jsx';
 import { prefersReducedMotion } from '../../reducedMotion.js';
+import { fitVariableWidth, onRefit } from '../../fitWidth.js';
 import './hero.css';
 
 const CARD_STEP = 360 / RING_CARDS.length;
@@ -73,43 +74,14 @@ const Hero = forwardRef(function Hero({ onSeeWork }, ref) {
   useGSAP(
     () => {
       // Fit the wordmark by driving the variable font's own width axis
-      // (see FitText.jsx) so the letters are redrawn at the right width
+      // (see fitWidth.js) so the letters are redrawn at the right width
       // rather than stretched out of shape.
       const fitTitle = () => {
         const fit = titleRef.current?.querySelector('.hero-title-fit');
-        if (!fit) return;
-        const avail = titleRef.current.clientWidth;
-        if (!avail) return;
-        // 98.5% of the box: glyph ink overhangs its measured advance at
-        // 900 weight, and a line fitted to exactly 100% clipped the first
-        // R and final O at the viewport edges (see Wordmark.jsx).
-        const target = avail * 0.985;
-        gsap.set(fit, { scaleX: 1 });
-
-        const widthAt = (wdth) => {
-          fit.style.fontVariationSettings = `"wdth" ${wdth}, "wght" 900`;
-          return fit.getBoundingClientRect().width;
-        };
-
-        let lo = 50;
-        let hi = 150;
-        if (widthAt(150) <= target) lo = 150;
-        else if (widthAt(50) >= target) lo = 50;
-        else {
-          for (let i = 0; i < 14; i += 1) {
-            const mid = (lo + hi) / 2;
-            if (widthAt(mid) <= target) lo = mid;
-            else hi = mid;
-          }
-        }
-        const natural = widthAt(lo);
-        if (natural > 0) gsap.set(fit, { scaleX: target / natural, transformOrigin: 'left bottom' });
+        if (fit) fitVariableWidth(fit, titleRef.current.clientWidth);
       };
       fitTitle();
-      document.fonts?.ready.then(fitTitle);
-      window.addEventListener('resize', fitTitle);
-      window.addEventListener('load', fitTitle);
-      const heroRefit = setTimeout(fitTitle, 600);
+      const stopRefit = onRefit(fitTitle);
 
       // ── per-letter heights ──────────────────────────────────────────
       // Every glyph sits on the shared baseline but gets its own vertical
@@ -283,9 +255,7 @@ const Hero = forwardRef(function Hero({ onSeeWork }, ref) {
       });
 
       return () => {
-        window.removeEventListener('resize', fitTitle);
-        window.removeEventListener('load', fitTitle);
-        clearTimeout(heroRefit);
+        stopRefit();
         window.removeEventListener('pointermove', onPointer);
         rootRef.current?.removeEventListener('pointerleave', onLeave);
         autoTween?.kill();

@@ -1,13 +1,11 @@
 import { forwardRef, Suspense, useImperativeHandle, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import gsap from 'gsap';
-import { useGSAP } from '@gsap/react';
 import { EMAIL, LAB_FILTERS, LAB_ITEMS } from '../../data.js';
 import Wordmark from '../Wordmark.jsx';
 import { DEMOS } from '../lab/index.js';
 import LabModal from '../lab/LabModal.jsx';
 import './lab.css';
-
-const DWELL_MS = 700;
+import { usePanSection } from '../../usePanSection.js';
 
 // Interaction & Animation: a filterable grid of live pieces. Each card runs
 // the real component as its hero, so the grid is the thing itself rather than
@@ -16,53 +14,13 @@ const DWELL_MS = 700;
 const Lab = forwardRef(function Lab(_, ref) {
   const rootRef = useRef(null);
   const trackRef = useRef(null);
-  const pos = useRef({ y: 0, max: 0, hitAt: 0 });
-  const slideTo = useRef(null);
+  const pan = usePanSection(trackRef);
   const [filter, setFilter] = useState('all');
   const [open, setOpen] = useState(null); // item shown in the popup
 
   const shown = useMemo(
     () => (filter === 'all' ? LAB_ITEMS : LAB_ITEMS.filter((i) => i.kinds.includes(filter))),
     [filter],
-  );
-
-  // Every move goes through slideTo. gsap.set on a target that already has a
-  // quickTo tween running does not stop that tween, so a hard set during a
-  // pan was being overwritten on the next tick -- which is how switching
-  // filters used to leave the track parked at the old grid's offset, with
-  // the new one panned entirely above the viewport.
-  const moveTo = (y) => {
-    pos.current.y = gsap.utils.clamp(-pos.current.max, 0, y);
-    slideTo.current?.(pos.current.y);
-  };
-
-  const measure = () => {
-    const track = trackRef.current;
-    const view = track?.parentElement;
-    if (!track || !view) return;
-    pos.current.max = Math.max(0, track.scrollHeight - view.clientHeight);
-    moveTo(pos.current.y);
-  };
-
-  useGSAP(
-    () => {
-      slideTo.current = gsap.quickTo(trackRef.current, 'y', {
-        duration: 0.5,
-        ease: 'power3',
-      });
-      measure();
-      window.addEventListener('resize', measure);
-      // The cards run live components that size themselves after mount, so
-      // the grid's height is not final at commit. Watching it keeps the pan
-      // limit honest instead of stranding the last row.
-      const ro = new ResizeObserver(measure);
-      ro.observe(trackRef.current);
-      return () => {
-        window.removeEventListener('resize', measure);
-        ro.disconnect();
-      };
-    },
-    { scope: rootRef },
   );
 
   // The reset has to happen after React has swapped the grid in, otherwise it
@@ -74,50 +32,26 @@ const Lab = forwardRef(function Lab(_, ref) {
       first.current = false;
       return;
     }
-    pos.current.hitAt = 0;
-    measure();
-    moveTo(0);
+    pan.reset();
     gsap.fromTo(
       rootRef.current.querySelectorAll('.lab-card'),
       { y: 26, autoAlpha: 0 },
       { y: 0, autoAlpha: 1, duration: 0.5, stagger: 0.04, ease: 'power3.out' },
     );
-  }, [filter]);
+  }, [filter, pan]);
 
   useImperativeHandle(ref, () => ({
     el: () => rootRef.current,
-
-    // the scroll cue only appears once there is nothing left to pan
-    atEnd: () => pos.current.y <= -pos.current.max + 1,
+    atEnd: pan.atEnd,
 
     onDelta(dy) {
       // the popup scrolls itself, so the section stops taking input
       if (open) return 'consumed';
-      const s = pos.current;
-      const atEnd = (dy > 0 && s.y <= -s.max + 1) || (dy < 0 && s.y >= -1);
-      if (atEnd) {
-        if (!s.hitAt) {
-          s.hitAt = performance.now();
-          return 'consumed';
-        }
-        if (performance.now() - s.hitAt < DWELL_MS) return 'consumed';
-        return 'pass';
-      }
-      s.hitAt = 0;
-      moveTo(s.y - dy * 1.15);
-      return 'consumed';
+      return pan.onDelta(dy);
     },
 
     onEnter(dir) {
-      measure();
-      pos.current.hitAt = 0;
-      pos.current.y = dir < 0 ? -pos.current.max : 0;
-      gsap.killTweensOf(trackRef.current);
-      slideTo.current = gsap.quickTo(trackRef.current, 'y', {
-        duration: 0.5,
-        ease: 'power3',
-      });
-      gsap.set(trackRef.current, { y: pos.current.y });
+      pan.enter(dir);
 
       const q = gsap.utils.selector(rootRef);
       gsap.fromTo(
